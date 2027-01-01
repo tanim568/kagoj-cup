@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Kagoj Cup</title>
-<meta name="claude:search" content="Kagoj Cup is a 3D tabletop paper football game. Players fold into paper jersey cards on a school desk; you drag back to aim and tap a card to kick a tiny ball, with bend, chips and bounces off ruler rails. Play the computer, a friend on the same screen, a penalty shootout or eight trick shots. Also known as paper soccer or bola kertas.">
+<meta name="claude:search" content="Kagoj Cup is a 3D tabletop paper football game. Players are folded jersey cards on a mat; a hand stands a card behind a tiny ball, turns it to aim and slaps it flat to shoot, while the other hand moves defenders. Play the computer, a friend on the same screen, penalties or eight trick shots. Also known as paper soccer or bola kertas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="table" aria-label="Football table. Drag back to aim, or use arrow keys and space."></canvas>
+<canvas id="table" aria-label="Football table. Drag to turn the card, hold the card and let go to slap."></canvas>
 
 <section id="menu" class="sheet">
   <h1>Kagoj Cup<span>Paper football</span></h1>
-  <p class="lead">Folded paper players, one tiny ball, two rulers and a desk. Tap it in.</p>
+  <p class="lead">Stand the card, aim it, slap it flat. The ball does the rest.</p>
   <div class="clubs">
     <div><h2 id="l0">Your club</h2><div id="club0" class="shirts" role="group" aria-labelledby="l0"></div></div>
     <div><h2 id="l1">Rival</h2><div id="club1" class="shirts" role="group" aria-labelledby="l1"></div></div>
@@ -29,7 +29,7 @@
 
 <section id="tricks" class="sheet" hidden>
   <h2 class="big">Trick shots</h2>
-  <p class="lead">Score in one tap. Three stars for a first try, two within three, one after that.</p>
+  <p class="lead">Score in one slap. Three stars for a first try, two within three, one after that.</p>
   <div id="levels"></div>
   <button class="link" data-back>Back</button>
 </section>
@@ -39,15 +39,10 @@
   <div id="pips" aria-hidden="true"></div>
   <p id="msg" role="status"></p>
 </div>
-<div id="corner"><button id="sound" aria-label="Sound"></button><button id="quit" hidden>Menu</button></div>
+<div id="corner"><button id="sound" aria-label="Sound"></button><button id="retry" hidden>Retry</button><button id="quit" hidden>Menu</button></div>
 
-<div id="controls" hidden>
-  <div class="bend"><label for="curl">Bend</label><input id="curl" type="range" min="-100" max="100" value="0" step="5"></div>
-  <button id="chip" aria-pressed="false">Chip</button>
-  <div id="power"><i></i></div>
-  <button id="retry" hidden>Retry</button>
-</div>
-<button id="ready" hidden>Done defending</button>
+<div id="tools" hidden><button id="view">Top view</button><button id="line" aria-pressed="true">Aim line</button></div>
+<div id="power" hidden><i></i></div>
 <div id="shout" aria-hidden="true"></div>
 <button id="skip" hidden>Skip replay</button>
 
@@ -55,14 +50,14 @@
 <section id="help" class="sheet small" hidden>
   <h2 class="big">How to play</h2>
   <ul>
-    <li><b>Kick.</b> Drag back anywhere on the table and let go. Further back is harder. Past the orange mark your finger shakes.</li>
-    <li><b>Bend and chip.</b> Slide Bend before or during a shot. Chip lifts the ball over a card.</li>
-    <li><b>Pass.</b> When the ball stops, the nearest card owns it. You get three taps, then it changes hands.</li>
-    <li><b>Slide a card.</b> Once per tap you may drag one of your own cards, to block or to receive.</li>
-    <li><b>Rulers.</b> The ball bounces off them. If it stops outside the lines, the other side gets it.</li>
-    <li><b>Under the fold.</b> A card seen from its open end is a tunnel. Roll it through.</li>
+    <li><b>Turn.</b> The hand stands your nearest card behind the ball. Drag left or right to turn it around the ball.</li>
+    <li><b>Slap.</b> Press and hold the card: the finger lifts. Let go and it slaps the card flat. A higher finger hits harder.</li>
+    <li><b>Where you slap matters.</b> Low keeps the ball down, on the fold pops it up. Slap the right side and it bends left, and the other way round.</li>
+    <li><b>Three touches.</b> The card nearest the ball plays next. After three touches the other side gets it.</li>
+    <li><b>Defend.</b> While the rival sets up, drag your keeper and one other card. You have until the finger comes down.</li>
+    <li><b>Out.</b> Over a side line is a throw-in. Over the goal line is a goal kick or a corner.</li>
   </ul>
-  <p class="keys">Keyboard: arrows aim and set power, Space taps, Q and E bend, C chips, R retries a trick.</p>
+  <p class="keys">Keyboard: left and right turn, up and down and Q, E move the finger, hold Space and let go to slap, V changes view.</p>
   <button class="link" data-back>Close</button>
 </section>
 
