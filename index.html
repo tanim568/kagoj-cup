@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Kagoj Cup</title>
-<meta name="claude:search" content="Kagoj Cup is a 3D tabletop paper football game. Players are folded jersey cards on a mat; a hand stands a card behind a tiny ball, turns it to aim and slaps it flat to shoot, while the other hand moves defenders. Play the computer, a friend on the same screen, penalties or eight trick shots. Also known as paper soccer or bola kertas.">
+<meta name="claude:search" content="Kagoj Cup is a 3D tabletop paper football game. Players are folded jersey cards on a striped mat; each side owns every other stripe, arranges its cards before every kick, then taps a card to shoot. The zone where the ball stops decides who kicks next. Play the computer, a friend on the same screen, penalties or eight trick shots. Also known as paper soccer or bola kertas.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="table" aria-label="Football table. Drag to turn the card, hold the card and let go to slap."></canvas>
+<canvas id="table" aria-label="Football table. Drag cards to set up, drag the grass to aim."></canvas>
 
 <section id="menu" class="sheet">
   <h1>Kagoj Cup<span>Paper football</span></h1>
-  <p class="lead">Stand the card, aim it, slap it flat. The ball does the rest.</p>
+  <p class="lead">Set up your cards, aim, and tap one flat. Where the ball stops decides who kicks next.</p>
   <div class="clubs">
     <div><h2 id="l0">Your club</h2><div id="club0" class="shirts" role="group" aria-labelledby="l0"></div></div>
     <div><h2 id="l1">Rival</h2><div id="club1" class="shirts" role="group" aria-labelledby="l1"></div></div>
   </div>
-  <div class="level" role="group" aria-label="Computer skill" id="level"></div>
+  <div class="opts"><div class="level" role="group" aria-label="Rules" id="rules"></div><div class="level four" role="group" aria-label="Your formation" id="form"></div><div class="level" role="group" aria-label="Computer skill" id="level"></div></div>
   <div class="modes">
     <button data-mode="match" class="go"><b>Play match</b><small>First to 3 goals, against the computer</small></button>
     <button data-mode="two"><b>Two players</b><small>Share this screen</small></button>
@@ -29,7 +29,7 @@
 
 <section id="tricks" class="sheet" hidden>
   <h2 class="big">Trick shots</h2>
-  <p class="lead">Score in one slap. Three stars for a first try, two within three, one after that.</p>
+  <p class="lead">Score in one tap. Three stars for a first try, two within three, one after that.</p>
   <div id="levels"></div>
   <button class="link" data-back>Back</button>
 </section>
@@ -41,8 +41,14 @@
 </div>
 <div id="corner"><button id="sound" aria-label="Sound"></button><button id="retry" hidden>Retry</button><button id="quit" hidden>Menu</button></div>
 
-<div id="tools" hidden><button id="view">Top view</button><button id="line" aria-pressed="true">Aim line</button></div>
-<div id="power" hidden><i></i></div>
+<div id="clock" hidden></div>
+<div id="banner" role="status" hidden></div>
+<div id="kick" hidden>
+  <button id="view">View</button>
+  <div class="spot"><div id="pad" role="img" aria-label="Where you tap the card: sides bend the ball, top lifts it"><i id="dot"></i></div><small>Tap spot</small></div>
+  <button id="tap"><i id="fill"></i><b>Tap</b><small>hold for power</small></button>
+</div>
+<button id="ready" hidden>Ready</button>
 <div id="shout" aria-hidden="true"></div>
 <button id="skip" hidden>Skip replay</button>
 
@@ -50,14 +56,14 @@
 <section id="help" class="sheet small" hidden>
   <h2 class="big">How to play</h2>
   <ul>
-    <li><b>Turn.</b> The hand stands your nearest card behind the ball. Drag left or right to turn it around the ball.</li>
-    <li><b>Slap.</b> Press and hold the card: the finger lifts. Let go and it slaps the card flat. A higher finger hits harder.</li>
-    <li><b>Where you slap matters.</b> Low keeps the ball down, on the fold pops it up. Slap the right side and it bends left, and the other way round.</li>
-    <li><b>Three touches.</b> The card nearest the ball plays next. After three touches the other side gets it.</li>
-    <li><b>Defend.</b> While the rival sets up, drag your keeper and one other card. You have until the finger comes down.</li>
-    <li><b>Out.</b> Over a side line is a throw-in. Over the goal line is a goal kick or a corner.</li>
+    <li><b>Zones.</b> The pitch has six stripes. Yours have your colour at the edges. If the ball stops in your stripe, you kick again. If it is fully in theirs, they kick.</li>
+    <li><b>Set up.</b> Before every kick both sides move their cards, each inside its own stripe. Defenders stay four fingers from the ball. Take longer than 40 seconds and it is a yellow card. Two yellows cost you a player.</li>
+    <li><b>Aim and tap.</b> Drag the grass to turn your card. Hold Tap for power and let go. The ring shows where the ball will stop, in the colour of whoever kicks next.</li>
+    <li><b>Tap spot.</b> Move the dot on the small card. A side bends the ball the other way. The top lifts it over a card.</li>
+    <li><b>Out.</b> Over the side is a kick-in. Over the goal line is a corner, or a goal kick by the keeper.</li>
+    <li><b>Free play.</b> No zones. Cards go anywhere, the nearest card kicks, three touches each.</li>
   </ul>
-  <p class="keys">Keyboard: left and right turn, up and down and Q, E move the finger, hold Space and let go to slap, V changes view.</p>
+  <p class="keys">Keyboard: left and right aim, hold Space for power, up and down lift, Q and E bend, V changes view, Enter is Ready.</p>
   <button class="link" data-back>Close</button>
 </section>
 

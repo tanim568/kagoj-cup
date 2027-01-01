@@ -4,13 +4,14 @@
 (function (root) {
   const P = {
     HW: 10, HL: 16,            // half width / half length of the pitch
-    RX: 12.1, RZ: 19.4,        // where the ruler rails stand
+    RX: 17, RZ: 23.5,          // how far a ball can roll away
+    ZONE: 32 / 6,              // the pitch is six stripes; each side owns every other one
     RAIL_H: 1.0,
-    GOAL_HW: 2.7, GOAL_H: 2.5, GOAL_D: 1.9,
+    GOAL_HW: 2.7, GOAL_H: 2.05, GOAL_D: 1.9,
     R: 0.3,                    // ball radius
-    G: 30, FRICTION: 10.5,     // gravity, felt drag
-    CARD_W: 2.05, PANEL: 2.05, FOLD: 0.42, // card width, panel length, half fold angle
-    VMIN: 5, VMAX: 31,
+    G: 34, FRICTION: 15,       // gravity, mat drag
+    CARD_W: 2.05, PANEL: 2.05, FOLD: 0.62, // card width, panel length, half fold angle
+    VMIN: 6, VMAX: 42,
     DT: 1 / 240
   };
   P.CARD_H = P.PANEL * Math.cos(P.FOLD);
@@ -20,7 +21,7 @@
 
   const makeCard = (team, n, x, z, a, gk) => ({ team, n, x, z, a, gk: !!gk, vx: 0, vz: 0, va: 0, off: 0 });
   const makeBall = (x = 0, z = 0) => ({ x, y: P.R, z, vx: 0, vy: 0, vz: 0, curl: 0 });
-  const makeState = (cards = [], ball = makeBall()) => ({ cards, ball, t: 0, goal: -1, offTable: false, hits: 0, rails: 0, netted: false, log: null });
+  const makeState = (cards = [], ball = makeBall()) => ({ cards, ball, t: 0, goal: -1, out: null, hits: 0, netted: false, log: null });
   const clone = s => ({ ...s, ball: { ...s.ball }, cards: s.cards.map(c => ({ ...c })), log: null });
 
   /* Where the kicking card stands: just behind the ball, facing the shot. */
@@ -29,14 +30,17 @@
     return { x: ball.x - Math.sin(angle) * d, z: ball.z - Math.cos(angle) * d, a: angle };
   }
 
-  /* One tap. power 0..1, curl -1..1 (positive bends right of travel), chip = lift over cards */
-  function tap(s, kicker, angle, power, curl, chip) {
-    const v = P.VMIN + (P.VMAX - P.VMIN) * clamp(power, 0, 1), h = chip ? 0.74 : 1, b = s.ball;
-    b.vx = Math.sin(angle) * v * h; b.vz = Math.cos(angle) * v * h;
-    b.vy = chip ? 9.6 + 3 * power : 0;
+  /* One slap of the finger on the folded card.
+     power 0..1  how high the finger came from
+     curl -1..1  which side of the card was hit (positive bends right of travel)
+     loft 0..1   low on the card = skims the mat, on the fold = pops up in the air */
+  function tap(s, kicker, angle, power, curl, loft) {
+    const p = clamp(power, 0, 1), l = clamp(loft || 0, 0, 1), v = (P.VMIN + (P.VMAX - P.VMIN) * p) * (1 - 0.3 * l), b = s.ball;
+    b.vx = Math.sin(angle) * v; b.vz = Math.cos(angle) * v;
+    b.vy = 1 + l * (7.5 + 6 * p);
     b.y = P.R; b.curl = curl || 0;
-    if (kicker) kicker.off = 0.6;       // the tapping card cannot touch its own shot at first
-    s.goal = -1; s.offTable = false; s.hits = 0; s.rails = 0; s.netted = false; s.t = 0;
+    if (kicker) kicker.off = 0.6;       // the card cannot touch its own shot at first
+    s.goal = -1; s.out = null; s.touch = kicker ? kicker.team : undefined; s.hits = 0; s.netted = false; s.t = 0;
   }
 
   function bounce(b, nx, nz, e, grip) {
@@ -81,7 +85,7 @@
         if (nt * side > 0.5 && v > 9) b.vy += v * 0.14;   // the sloping panel kicks a hard ball up
         c.vx -= nx * v * 0.16; c.vz -= nz * v * 0.16;
         c.va += clamp(ls * nt * v * 0.05, -4, 4) * -1;
-        s.hits++; emit(s, 'card', v, c);
+        s.hits++; s.touch = c.team; emit(s, 'card', v, c);
       }
     }
   }
@@ -105,7 +109,7 @@
       b.vy -= P.G * dt; b.y += b.vy * dt;
       if (b.y < P.R) {
         b.y = P.R;
-        if (b.vy < -2.2) { emit(s, 'bounce', -b.vy); b.vy *= -0.45; } else b.vy = 0;
+        if (b.vy < -2.2) { emit(s, 'bounce', -b.vy); b.vy *= -0.42; b.vx *= 0.93; b.vz *= 0.93; } else b.vy = 0;
       }
     }
     for (const c of s.cards) hitCard(s, c, dt);
@@ -132,19 +136,12 @@
         else if (b.vy < 0) { b.vy = 3; b.vz = 6 * sg; b.y = P.GOAL_H + P.R; }
       }
     }
-    // ruler rails
-    if (!s.offTable) {
-      const mx = P.RX - P.R, mz = P.RZ - P.R;
-      if (Math.abs(b.x) > mx || az > mz) {
-        if (b.y > P.RAIL_H + P.R * 0.5) s.offTable = true;
-        else {
-          let v = 0;
-          if (Math.abs(b.x) > mx) { const q = Math.sign(b.x); b.x = mx * q; v = bounce(b, -q, 0, 0.74, 0.97); }
-          if (Math.abs(b.z) > mz) { const q = Math.sign(b.z); b.z = mz * q; v = Math.max(v, bounce(b, 0, -q, 0.74, 0.97)); }
-          if (v > 0.5) { s.rails++; emit(s, 'rail', v); }
-        }
-      }
-    }
+    // over a line is out, in the air or on the mat
+    if (!s.out && s.goal < 0 && (Math.abs(b.x) > P.HW + P.R || az > P.HL + P.R)) { s.out = { x: b.x, z: b.z }; emit(s, 'out', sp); }
+    // the table cushions only keep the ball from rolling away
+    const mx = P.RX - P.R, mz = P.RZ - P.R;
+    if (Math.abs(b.x) > mx) { const q = Math.sign(b.x); b.x = mx * q; if (bounce(b, -q, 0, 0.35, 0.7) > 1) emit(s, 'cushion', 8); }
+    if (Math.abs(b.z) > mz) { const q = Math.sign(b.z); b.z = mz * q; if (bounce(b, 0, -q, 0.35, 0.7) > 1) emit(s, 'cushion', 8); }
     // cards that were knocked slide to a stop
     for (const c of s.cards) {
       const v = hyp(c.vx, c.vz);
@@ -156,13 +153,25 @@
       }
     }
   }
-  const resting = s => s.offTable || (hyp(s.ball.vx, s.ball.vz) < 0.12 && s.ball.y <= P.R + 0.01 && Math.abs(s.ball.vy) < 0.1);
+  const resting = s => (hyp(s.ball.vx, s.ball.vz) < 0.12 && s.ball.y <= P.R + 0.01 && Math.abs(s.ball.vy) < 0.1);
 
   function run(s, maxT = 6, dt = P.DT) {
-    for (let t = 0; t < maxT; t += dt) { step(s, dt); if (resting(s) || s.goal >= 0) break; }
+    for (let t = 0; t < maxT; t += dt) { step(s, dt); if (resting(s) || s.goal >= 0 || s.out) break; }
     return s;
   }
-  const outside = b => Math.abs(b.x) > P.HW + P.R || Math.abs(b.z) > P.HL + P.R;
+  /* Zones. Stripe 0 is in front of team 0's goal, stripe 5 in front of team 1's. Team 0 owns 0, 2, 4. */
+  const zoneAt = z => clamp(Math.floor((P.HL - z) / P.ZONE), 0, 5);
+  const zoneMid = i => P.HL - (i + 0.5) * P.ZONE;
+  /* "Ball fully in their zone? Zone switch. Still in yours? Kick again." */
+  const zoneOwner = (z, kicked) => zoneAt(z - P.R) % 2 === kicked || zoneAt(z + P.R) % 2 === kicked ? kicked : 1 - kicked;
+
+  /* Where play restarts after the ball went out. lastTeam touched it last. Team 0 attacks z < 0. */
+  function restart(out, lastTeam) {
+    if (Math.abs(out.z) <= P.HL + P.R) return { kind: 'Kick in', team: 1 - lastTeam, x: Math.sign(out.x) * (P.HW - 0.1), z: clamp(out.z, -P.HL + 1, P.HL - 1) };
+    const sg = Math.sign(out.z), defender = sg < 0 ? 1 : 0, sx = Math.sign(out.x) || 1;
+    if (lastTeam === defender) return { kind: 'Corner kick', team: 1 - defender, x: sx * (P.HW - 0.3), z: sg * (P.HL - 0.3) };
+    return { kind: 'Goal kick', team: defender, x: 0, z: sg * (P.HL - 3.2) };
+  }
 
   /* Distance from ball to the nearest edge of a card: decides who owns the ball */
   function cardDist(c, x, z) {
@@ -192,6 +201,6 @@
     }
   }
 
-  const api = { P, clamp, makeCard, makeBall, makeState, clone, kickerPose, tap, step, run, resting, outside, cardDist, nearest, separate };
+  const api = { P, clamp, makeCard, makeBall, makeState, clone, kickerPose, tap, step, run, resting, restart, zoneAt, zoneMid, zoneOwner, cardDist, nearest, separate };
   if (typeof module !== 'undefined') module.exports = api; else root.Phys = api;
 })(typeof window !== 'undefined' ? window : globalThis);

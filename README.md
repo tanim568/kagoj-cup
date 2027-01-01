@@ -6,23 +6,34 @@ A 3D tabletop paper football game, inspired by the folded-card football in the T
 
 Double-click `index.html`. No install, no internet, no Unreal, no Blender. Chrome, Edge or Firefox all work.
 
+## How it plays
+
+Follows the official "How to play" video for the tabletop game.
+
+- **Zone mode**: the pitch has six stripes, owned in turn by each side. Ball stops in yours, you kick again. Fully in theirs, they kick
+- **Setup**: before every kick both sides arrange their cards, each in its own stripe, four fingers clear of the ball
+- **Time limit**: 40 seconds, then a yellow card. Two yellows cost a player (not the keeper)
+- **Out of play**: kick-in, corner, or a goal kick by the keeper
+- **Free play**: no zones, nearest card kicks, three touches each
+- Not included: handball fouls (there are no hands here) and substitutions
+
 ## Files
 
 | File | What it does |
 | --- | --- |
-| `js/physics.js` | Ball, folded cards, rulers, goals. No graphics, so it can be tested alone |
-| `js/ai.js` | Computer player: tries hundreds of taps in the same physics, then adds a shaky finger |
+| `js/physics.js` | Ball, folded cards, goals, out of play. No graphics, so it can be tested alone |
+| `js/ai.js` | Computer player: tries hundreds of taps and arranges its cards in the same physics, then adds a shaky finger |
 | `js/levels.js` | The eight trick shots, as plain numbers |
 | `js/teams.js` | Clubs, squads and the code that prints each jersey |
-| `js/view.js` | Desk, pitch, cards, camera (Three.js) |
+| `js/view.js` | Mat, zones, cards, camera (Three.js) |
 | `js/audio.js` | All sounds, made in code |
 | `js/game.js` | Rules, turns, input, screens |
 | `tests/check.js` | `node tests/check.js` checks the physics and that every trick can be scored |
 
 ## Easy things to change
 
-- Ball feel: `FRICTION`, `VMAX` and the `1.75` bend strength in `js/physics.js`
-- Goals to win and taps per turn: `TARGET` and `TAPS` in `js/game.js`
+- Ball feel: `FRICTION`, `VMAX` and the `1.75` in `step` for bend in `js/physics.js`
+- Goals to win, time limit, formations: `TARGET`, `LIMIT` and `FORMS` in `js/game.js`
 - Computer skill: the `SKILL` table in `js/ai.js`
 - A new trick: add a line to `js/levels.js`, then run the tests
 - A new club: add a line to `js/teams.js`
@@ -43,7 +54,7 @@ They then suggest starting with flat placeholder pieces, and asking for one revi
 ## Next prompts to try, one at a time
 
 1. "Add a cup: eight clubs, three rounds, with a bracket screen. Save progress between visits."
-2. "Let me choose a formation before kick-off by dragging my cards in my own half. Keep the keeper in the box."
+2. "Add substitutions: when the ball is out of play, let me swap a card for one from my bench."
 3. "Add an online match with a room code. Keep the physics the same on both sides and show whose turn it is."
 
 ## Credits
