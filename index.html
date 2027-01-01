@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kagoj Cup</title>
+<meta name="claude:search" content="Kagoj Cup is a 3D tabletop paper football game. Players fold into paper jersey cards on a school desk; you drag back to aim and tap a card to kick a tiny ball, with bend, chips and bounces off ruler rails. Play the computer, a friend on the same screen, a penalty shootout or eight trick shots. Also known as paper soccer or bola kertas.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="table" aria-label="Football table. Drag back to aim, or use arrow keys and space."></canvas>
+
+<section id="menu" class="sheet">
+  <h1>Kagoj Cup<span>Paper football</span></h1>
+  <p class="lead">Folded paper players, one tiny ball, two rulers and a desk. Tap it in.</p>
+  <div class="clubs">
+    <div><h2 id="l0">Your club</h2><div id="club0" class="shirts" role="group" aria-labelledby="l0"></div></div>
+    <div><h2 id="l1">Rival</h2><div id="club1" class="shirts" role="group" aria-labelledby="l1"></div></div>
+  </div>
+  <div class="level" role="group" aria-label="Computer skill" id="level"></div>
+  <div class="modes">
+    <button data-mode="match" class="go"><b>Play match</b><small>First to 3 goals, against the computer</small></button>
+    <button data-mode="two"><b>Two players</b><small>Share this screen</small></button>
+    <button data-mode="pen"><b>Penalties</b><small>Five each, you shoot and save</small></button>
+    <button data-mode="tricks"><b>Trick shots</b><small id="starsum">8 puzzles</small></button>
+  </div>
+  <button id="how" class="link">How to play</button>
+</section>
+
+<section id="tricks" class="sheet" hidden>
+  <h2 class="big">Trick shots</h2>
+  <p class="lead">Score in one tap. Three stars for a first try, two within three, one after that.</p>
+  <div id="levels"></div>
+  <button class="link" data-back>Back</button>
+</section>
+
+<div id="hud" hidden>
+  <div id="board"><span class="club" id="n0"></span><strong id="score"></strong><span class="club" id="n1"></span></div>
+  <div id="pips" aria-hidden="true"></div>
+  <p id="msg" role="status"></p>
+</div>
+<div id="corner"><button id="sound" aria-label="Sound"></button><button id="quit" hidden>Menu</button></div>
+
+<div id="controls" hidden>
+  <div class="bend"><label for="curl">Bend</label><input id="curl" type="range" min="-100" max="100" value="0" step="5"></div>
+  <button id="chip" aria-pressed="false">Chip</button>
+  <div id="power"><i></i></div>
+  <button id="retry" hidden>Retry</button>
+</div>
+<button id="ready" hidden>Done defending</button>
+<div id="shout" aria-hidden="true"></div>
+<button id="skip" hidden>Skip replay</button>
+
+<section id="end" class="sheet small" hidden><h2 class="big" id="endT"></h2><p class="lead" id="endP"></p><div class="modes"><button class="go" id="again"></button><button id="endMenu">Menu</button></div></section>
+<section id="help" class="sheet small" hidden>
+  <h2 class="big">How to play</h2>
+  <ul>
+    <li><b>Kick.</b> Drag back anywhere on the table and let go. Further back is harder. Past the orange mark your finger shakes.</li>
+    <li><b>Bend and chip.</b> Slide Bend before or during a shot. Chip lifts the ball over a card.</li>
+    <li><b>Pass.</b> When the ball stops, the nearest card owns it. You get three taps, then it changes hands.</li>
+    <li><b>Slide a card.</b> Once per tap you may drag one of your own cards, to block or to receive.</li>
+    <li><b>Rulers.</b> The ball bounces off them. If it stops outside the lines, the other side gets it.</li>
+    <li><b>Under the fold.</b> A card seen from its open end is a tunnel. Roll it through.</li>
+  </ul>
+  <p class="keys">Keyboard: arrows aim and set power, Space taps, Q and E bend, C chips, R retries a trick.</p>
+  <button class="link" data-back>Close</button>
+</section>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/teams.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/view.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
